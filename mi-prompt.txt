@@ -1,0 +1,71 @@
+Aplicación de Patrones de Diseño, Refactorización y Pruebas Unitarias en un Proyecto de Software
+
+ 
+
+Propósito general
+
+Analizar, diseñar e implementar una solución de software que demuestre el uso de patrones de diseño (creacionales, estructurales y de comportamiento), aplicando buenas prácticas de refactorización y validando su funcionamiento mediante pruebas unitarias.
+
+ 
+
+Objetivos
+
+Objetivo general
+
+Investigar y aplicar patrones de diseño y técnicas de refactorización para mejorar la arquitectura, mantenibilidad y calidad de un sistema orientado a objetos, verificando los resultados mediante pruebas unitarias.
+
+ 
+
+Objetivos específicos
+
+    Identificar los principales patrones de diseño (creacionales, estructurales y de comportamiento) y su aplicabilidad en contextos reales.
+
+    Seleccionar un sistema o módulo existente para aplicar técnicas de refactorización.
+
+    Implementar mejoras utilizando al menos un patrón de cada tipo (Factory o Singleton; Adapter o Composite; Strategy u Observer).
+
+    Diseñar e implementar pruebas unitarias con un framework xUnit.
+
+    Evaluar el impacto de la refactorización y de los patrones aplicados en la claridad, rendimiento y mantenibilidad del código.
+
+ 
+
+Descripción del trabajo
+
+En el sistema de software ya existente realizar las siguientes etapas:
+
+ 
+
+Etapa 1 – Análisis del sistema
+
+    Analizar el código existente e identificar problemas de diseño o acoplamiento excesivo.
+
+    Elaborar un diagrama UML inicial que refleje la estructura actual (Muy importante).
+
+ 
+
+Etapa 2 – Aplicación de patrones de diseño
+
+    Elegir tres patrones (uno creacional, uno estructural y uno de comportamiento).
+
+    Implementarlos justificando su elección y documentando los cambios realizados.
+
+    Elaborar un diagrama UML actualizado que muestre la nueva arquitectura (Muy importante).
+
+ 
+
+Etapa 3 – Refactorización del código
+
+    Aplicar principios SOLID, encapsulación y eliminación de duplicaciones.
+
+    Documentar las mejoras realizadas (antes y después del código) (Muy importante).
+
+ 
+
+Etapa 4 – Implementación de pruebas unitarias
+
+    Crear un conjunto de pruebas unitarias para validar la funcionalidad y la estabilidad del sistema.
+
+    Usar frameworks xUnit
+
+    Generar un reporte de cobertura de pruebas.

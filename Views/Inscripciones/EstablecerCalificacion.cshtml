@@ -1,0 +1,62 @@
+@model SistemaGestiónAcadémica.Domain.Entities.Inscripcion
+
+@{
+    ViewData["Title"] = "Establecer Calificación";
+}
+
+<h1>Establecer Calificación</h1>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Estudiante</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>@Model.Estudiante?.NombreCompleto</strong></p>
+                <p>Matrícula: @Model.Estudiante?.Matricula</p>
+                <p>Promedio Actual: @Model.Estudiante?.PromedioAcumulado.ToString("F2")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Asignatura</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>@Model.Asignatura?.Nombre</strong></p>
+                <p>Código: @Model.Asignatura?.Codigo</p>
+                <p>Créditos: @Model.Asignatura?.Creditos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="EstablecerCalificacion" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label for="calificacionFinal" class="form-label">Calificación Final <span class="text-danger">*</span></label>
+                <input type="number" name="calificacionFinal" class="form-control"
+                       step="0.01" min="0" max="10" required
+                       placeholder="Ej: 8.50" />
+                <small class="form-text text-muted">
+                    Ingrese la calificación en escala de 0 a 10. La calificación mínima aprobatoria es 6.0
+                </small>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Nota:</strong> Al establecer la calificación final, el estado de la inscripción cambiará a "Completada".
+                Si la calificación es menor a 6.0, la materia se considerará reprobada.
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Guardar Calificación</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

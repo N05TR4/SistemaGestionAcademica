@@ -1,0 +1,75 @@
+@model IEnumerable<SistemaGestiónAcadémica.Domain.Entities.Estudiante>
+
+@{
+    ViewData["Title"] = "Estudiantes";
+}
+
+<h1>Estudiantes</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Crear Nuevo Estudiante</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Matrícula</th>
+            <th>Nombre Completo</th>
+            <th>Email</th>
+            <th>Carrera</th>
+            <th>Semestre</th>
+            <th>Promedio</th>
+            <th>Créditos</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Matricula</td>
+            <td>@item.NombreCompleto</td>
+            <td>@item.Email</td>
+            <td>@item.Carrera</td>
+            <td>@item.Semestre</td>
+            <td>@item.PromedioAcumulado.ToString("F2")</td>
+            <td>@item.CreditosAcumulados</td>
+            <td>
+                @if (item.Activo)
+                {
+                    <span class="badge bg-success">Activo</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Inactivo</span>
+                }
+            </td>
+            <td>
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalles</a>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                <a asp-action="HistorialAcademico" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Historial</a>
+                @if (item.Activo)
+                {
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Desactivar</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

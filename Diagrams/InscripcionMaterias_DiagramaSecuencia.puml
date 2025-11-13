@@ -1,0 +1,163 @@
+@startuml InscripcionMaterias_DiagramaSecuencia
+title Diagrama de Secuencia - Inscripción de Materias
+
+actor "Estudiante" as estudiante
+participant "UI/Controller" as controller
+participant "InscripcionService" as service
+participant "UnitOfWork" as uow
+participant "EstudianteRepository" as estudianteRepo
+participant "AsignaturaRepository" as asignaturaRepo
+participant "InscripcionRepository" as inscripcionRepo
+database "Base de Datos" as db
+
+== Proceso de Inscripción ==
+
+estudiante -> controller: Solicita inscripción\n(EstudianteId, AsignaturaId)
+activate controller
+
+controller -> service: InscribirEstudianteAsync(request)
+activate service
+
+service -> uow: BeginTransactionAsync()
+activate uow
+uow --> service: Transaction iniciada
+deactivate uow
+
+' Validación del Estudiante
+service -> estudianteRepo: GetByIdAsync(estudianteId)
+activate estudianteRepo
+estudianteRepo -> db: SELECT * FROM Personas\nWHERE Id = estudianteId
+activate db
+db --> estudianteRepo: Datos del estudiante
+deactivate db
+estudianteRepo --> service: Estudiante
+deactivate estudianteRepo
+
+alt Estudiante no encontrado o inactivo
+    service --> controller: Error: Estudiante no encontrado\no inactivo
+    controller --> estudiante: Mensaje de error
+    [<-- service: Return
+else Estudiante válido
+
+    ' Validación de la Asignatura
+    service -> asignaturaRepo: GetByIdAsync(asignaturaId)
+    activate asignaturaRepo
+    asignaturaRepo -> db: SELECT * FROM Asignaturas\nWHERE Id = asignaturaId
+    activate db
+    db --> asignaturaRepo: Datos de la asignatura
+    deactivate db
+    asignaturaRepo --> service: Asignatura
+    deactivate asignaturaRepo
+
+    alt Asignatura no encontrada o inactiva
+        service --> controller: Error: Asignatura no encontrada\no inactiva
+        controller --> estudiante: Mensaje de error
+        [<-- service: Return
+    else Asignatura válida
+
+        ' Verificar inscripción duplicada
+        service -> inscripcionRepo: EstudianteInscritoEnAsignaturaAsync\n(estudianteId, asignaturaId)
+        activate inscripcionRepo
+        inscripcionRepo -> db: SELECT COUNT(*)\nFROM Inscripciones\nWHERE EstudianteId = estudianteId\nAND AsignaturaId = asignaturaId\nAND Activa = 1
+        activate db
+        db --> inscripcionRepo: Resultado
+        deactivate db
+        inscripcionRepo --> service: bool: YaInscrito
+        deactivate inscripcionRepo
+
+        alt Ya está inscrito
+            service --> controller: Error: Estudiante ya inscrito\nen esta asignatura
+            controller --> estudiante: Mensaje de error
+            [<-- service: Return
+        else No está inscrito
+
+            ' Verificar cupos disponibles
+            service -> service: asignatura.TieneCuposDisponibles()
+
+            alt No hay cupos disponibles
+                service --> controller: Error: No hay cupos disponibles
+                controller --> estudiante: Mensaje de error
+                [<-- service: Return
+            else Hay cupos disponibles
+
+                ' Obtener inscripciones activas del estudiante
+                service -> inscripcionRepo: GetInscripcionesActivasEstudianteAsync\n(estudianteId)
+                activate inscripcionRepo
+                inscripcionRepo -> db: SELECT * FROM Inscripciones i\nJOIN Asignaturas a ON i.AsignaturaId = a.Id\nWHERE i.EstudianteId = estudianteId\nAND i.Activa = 1
+                activate db
+                db --> inscripcionRepo: Lista de inscripciones activas
+                deactivate db
+                inscripcionRepo --> service: List<Inscripcion>
+                deactivate inscripcionRepo
+
+                ' Calcular créditos actuales
+                service -> service: CalcularCreditosTotales(inscripciones)\n+ asignatura.Creditos
+
+                ' Verificar límite de créditos
+                service -> service: estudiante.PuedeInscribirse\n(creditosMaximos = 24)
+
+                alt Excede límite de créditos
+                    service --> controller: Error: Excede el límite\nde créditos (máx: 24)
+                    controller --> estudiante: Mensaje de error
+                    [<-- service: Return
+                else Dentro del límite
+
+                    ' Crear nueva inscripción
+                    service -> service: new Inscripcion()\nEstado = Pendiente
+
+                    service -> inscripcionRepo: AddAsync(inscripcion)
+                    activate inscripcionRepo
+                    inscripcionRepo --> service: void
+                    deactivate inscripcionRepo
+
+                    ' Guardar cambios
+                    service -> uow: SaveChangesAsync()
+                    activate uow
+                    uow -> db: INSERT INTO Inscripciones\n(EstudianteId, AsignaturaId,\nFechaInscripcion, Estado, Activa)
+                    activate db
+                    db --> uow: Registro guardado
+                    deactivate db
+                    uow --> service: Cambios guardados
+                    deactivate uow
+
+                    ' Confirmar transacción
+                    service -> uow: CommitTransactionAsync()
+                    activate uow
+                    uow -> db: COMMIT TRANSACTION
+                    activate db
+                    db --> uow: Transacción confirmada
+                    deactivate db
+                    uow --> service: void
+                    deactivate uow
+
+                    ' Preparar respuesta exitosa
+                    service -> service: PrepararResponseDto\n(inscripcion, estudiante, asignatura)
+
+                    service --> controller: InscripcionResponseDto\n(Exitosa = true)
+                    deactivate service
+
+                    controller --> estudiante: Confirmación de inscripción\n(Estado: Pendiente)
+                    deactivate controller
+                end
+            end
+        end
+    end
+end
+
+== Manejo de Errores ==
+
+opt En caso de error
+    service -> uow: RollbackTransactionAsync()
+    activate uow
+    uow -> db: ROLLBACK TRANSACTION
+    activate db
+    db --> uow: void
+    deactivate db
+    uow --> service: void
+    deactivate uow
+
+    service --> controller: Error con detalles
+    controller --> estudiante: Mensaje de error
+end
+
+@enduml

@@ -1,0 +1,110 @@
+@model IEnumerable<SistemaGestiónAcadémica.Domain.Entities.Inscripcion>
+
+@{
+    ViewData["Title"] = "Inscripciones";
+    var estadoSeleccionado = ViewBag.EstadoSeleccionado as string;
+}
+
+<h1>Inscripciones</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <a asp-action="Create" class="btn btn-primary">Nueva Inscripción</a>
+    </div>
+    <div class="col-md-6">
+        <div class="btn-group float-end" role="group">
+            <a asp-action="Index" class="btn btn-outline-secondary @(string.IsNullOrEmpty(estadoSeleccionado) ? "active" : "")">Todas</a>
+            <a asp-action="Index" asp-route-estado="Pendiente" class="btn btn-outline-warning @(estadoSeleccionado == "Pendiente" ? "active" : "")">Pendientes</a>
+            <a asp-action="Index" asp-route-estado="Aprobada" class="btn btn-outline-success @(estadoSeleccionado == "Aprobada" ? "active" : "")">Aprobadas</a>
+            <a asp-action="Index" asp-route-estado="Completada" class="btn btn-outline-primary @(estadoSeleccionado == "Completada" ? "active" : "")">Completadas</a>
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Estudiante</th>
+            <th>Matrícula</th>
+            <th>Asignatura</th>
+            <th>Código</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Calificación</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Estudiante?.NombreCompleto</td>
+            <td>@item.Estudiante?.Matricula</td>
+            <td>@item.Asignatura?.Nombre</td>
+            <td>@item.Asignatura?.Codigo</td>
+            <td>@item.FechaInscripcion.ToString("dd/MM/yyyy")</td>
+            <td>
+                @switch (item.Estado)
+                {
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Pendiente:
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Aprobada:
+                        <span class="badge bg-success">Aprobada</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Rechazada:
+                        <span class="badge bg-danger">Rechazada</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Cancelada:
+                        <span class="badge bg-secondary">Cancelada</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Completada:
+                        <span class="badge bg-primary">Completada</span>
+                        break;
+                }
+            </td>
+            <td>
+                @if (item.CalificacionFinal.HasValue)
+                {
+                    <strong>@item.CalificacionFinal.Value.ToString("F2")</strong>
+                }
+                else
+                {
+                    <span class="text-muted">-</span>
+                }
+            </td>
+            <td>
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalles</a>
+                @if (item.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Pendiente)
+                {
+                    <form asp-action="Aprobar" asp-route-id="@item.Id" method="post" style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-success">Aprobar</button>
+                    </form>
+                    <a asp-action="Rechazar" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Rechazar</a>
+                }
+                @if (item.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Aprobada)
+                {
+                    <a asp-action="EstablecerCalificacion" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Calificar</a>
+                    <a asp-action="Cancelar" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Cancelar</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

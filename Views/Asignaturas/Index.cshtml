@@ -1,0 +1,81 @@
+@model IEnumerable<SistemaGestiónAcadémica.Domain.Entities.Asignatura>
+
+@{
+    ViewData["Title"] = "Asignaturas";
+}
+
+<h1>Asignaturas</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Crear Nueva Asignatura</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Créditos</th>
+            <th>Horas</th>
+            <th>Profesor</th>
+            <th>Cupos</th>
+            <th>Semestre/Año</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Codigo</td>
+            <td>@item.Nombre</td>
+            <td>@item.Creditos</td>
+            <td>@item.HorasSemanales</td>
+            <td>@(item.Profesor?.NombreCompleto ?? "Sin asignar")</td>
+            <td>
+                @{
+                    var cuposDisponibles = item.ObtenerCuposDisponibles();
+                    var porcentaje = item.ObtenerPorcentajeOcupacion();
+                    var colorBadge = porcentaje >= 90 ? "bg-danger" : porcentaje >= 70 ? "bg-warning" : "bg-success";
+                }
+                <span class="badge @colorBadge">@cuposDisponibles/@item.CupoMaximo</span>
+            </td>
+            <td>@item.Semestre @item.Año</td>
+            <td>
+                @if (item.Activa)
+                {
+                    <span class="badge bg-success">Activa</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Inactiva</span>
+                }
+            </td>
+            <td>
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalles</a>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                @if (item.Activa)
+                {
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Desactivar</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

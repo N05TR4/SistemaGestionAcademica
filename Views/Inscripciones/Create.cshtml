@@ -1,0 +1,68 @@
+@model SistemaGestiónAcadémica.Application.DTOs.InscripcionRequestDto
+
+@{
+    ViewData["Title"] = "Nueva Inscripción";
+}
+
+<h1>Nueva Inscripción</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="EstudianteId" class="form-label">Estudiante</label>
+                <select asp-for="EstudianteId" class="form-select" asp-items="ViewBag.Estudiantes">
+                    <option value="">Seleccione un estudiante</option>
+                </select>
+                <span asp-validation-for="EstudianteId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AsignaturaId" class="form-label">Asignatura</label>
+                <select asp-for="AsignaturaId" class="form-select" asp-items="ViewBag.Asignaturas">
+                    <option value="">Seleccione una asignatura</option>
+                </select>
+                <span asp-validation-for="AsignaturaId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observaciones" class="form-label"></label>
+                <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Nota:</strong> La inscripción será creada en estado "Pendiente" y debe ser aprobada posteriormente.
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Inscribir</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Información Importante</h5>
+            </div>
+            <div class="card-body">
+                <h6>Validaciones automáticas:</h6>
+                <ul>
+                    <li>El estudiante debe estar activo</li>
+                    <li>La asignatura debe estar activa</li>
+                    <li>No puede estar ya inscrito en la misma asignatura</li>
+                    <li>Debe haber cupos disponibles</li>
+                    <li>El estudiante no puede exceder 24 créditos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

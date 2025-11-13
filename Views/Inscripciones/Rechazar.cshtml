@@ -1,0 +1,52 @@
+@model SistemaGestiónAcadémica.Domain.Entities.Inscripcion
+
+@{
+    ViewData["Title"] = "Rechazar Inscripción";
+}
+
+<h1>Rechazar Inscripción</h1>
+
+<div class="alert alert-danger">
+    <h4>¿Está seguro de rechazar esta inscripción?</h4>
+    <p>Esta acción cambiará el estado de la inscripción a "Rechazada".</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Estudiante</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>@Model.Estudiante?.NombreCompleto</strong></p>
+                <p>Matrícula: @Model.Estudiante?.Matricula</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Asignatura</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>@Model.Asignatura?.Nombre</strong></p>
+                <p>Código: @Model.Asignatura?.Codigo</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Rechazar" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label for="motivoRechazo" class="form-label">Motivo del Rechazo <span class="text-danger">*</span></label>
+        <textarea name="motivoRechazo" class="form-control" rows="4" required></textarea>
+        <small class="form-text text-muted">Por favor, indique el motivo del rechazo.</small>
+    </div>
+
+    <div class="mb-3">
+        <button type="submit" class="btn btn-danger">Confirmar Rechazo</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>

@@ -1,0 +1,42 @@
+@model SistemaGestiónAcadémica.Domain.Entities.Asignatura
+
+@{
+    ViewData["Title"] = "Desactivar Asignatura";
+}
+
+<h1>Desactivar Asignatura</h1>
+
+<div class="alert alert-warning">
+    <h4>¿Está seguro de desactivar esta asignatura?</h4>
+    <p>Esta acción marcará la asignatura como inactiva en el sistema.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>@Model.Nombre (@Model.Codigo)</h3>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Código</dt>
+            <dd class="col-sm-9">@Model.Codigo</dd>
+
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">@Model.Nombre</dd>
+
+            <dt class="col-sm-3">Créditos</dt>
+            <dd class="col-sm-9">@Model.Creditos</dd>
+
+            <dt class="col-sm-3">Profesor</dt>
+            <dd class="col-sm-9">@(Model.Profesor?.NombreCompleto ?? "Sin asignar")</dd>
+
+            <dt class="col-sm-3">Semestre/Año</dt>
+            <dd class="col-sm-9">@Model.Semestre @Model.Año</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" class="mt-3">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Confirmar Desactivación</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

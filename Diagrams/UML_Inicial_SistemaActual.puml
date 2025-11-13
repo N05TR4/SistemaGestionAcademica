@@ -1,0 +1,505 @@
+@startuml Sistema_Gestion_Academica_Actual
+
+title Diagrama UML - Sistema de Gestión Académica (Estado Actual)\nAntes de Aplicar Patrones de Diseño
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor<<Problem>> #FFE6E6
+    BorderColor<<Problem>> #FF0000
+    BackgroundColor<<Good>> #E6FFE6
+    BorderColor<<Good>> #00AA00
+}
+
+' ============================================
+' CAPA DE DOMINIO - ENTIDADES
+' ============================================
+package "Domain Layer - Entities" #DDFFDD {
+
+    abstract class Persona {
+        # {field} int Id
+        - {field} string _nombre
+        - {field} string _apellido
+        - {field} string _email
+        + {field} string Nombre
+        + {field} string Apellido
+        + {field} string Email
+        + {field} string Documento
+        + {field} string Telefono
+        + {field} DateTime FechaRegistro
+        + {field} bool Activo
+        + {field} string NombreCompleto
+        __
+        + {method} ObtenerNombreCompleto() : string
+        + {abstract} ObtenerRol() : string
+    }
+
+    class Estudiante {
+        - {field} string _matricula
+        + {field} string Matricula
+        + {field} string Carrera
+        + {field} int Semestre
+        + {field} decimal PromedioAcumulado
+        + {field} int CreditosAcumulados
+        + {field} ICollection<Inscripcion> Inscripciones
+        + {field} string NombreCompletoConMatricula
+        __
+        + {method} ObtenerRol() : string
+        + {method} ObtenerNombreCompleto() : string
+        + {method} ActualizarPromedio(decimal) : void
+        + {method} AgregarCreditos(int) : void
+        + {method} PuedeInscribirse(int) : bool
+    }
+
+    class Profesor {
+        - {field} string _numeroEmpleado
+        - {field} decimal _salario
+        + {field} string NumeroEmpleado
+        + {field} string Departamento
+        + {field} GradoAcademico GradoAcademico
+        + {field} string Especialidad
+        + {field} decimal Salario
+        + {field} int AñosExperiencia
+        + {field} ICollection<Asignatura> Asignaturas
+        __
+        + {method} ObtenerRol() : string
+        + {method} ObtenerNombreCompleto() : string
+        - {method} ObtenerTitulo() : string
+        + {method} EstablecerSalario(decimal) : void
+        + {method} PuedeImpartirAsignatura(int) : bool
+        + {method} CalcularCargaAcademica() : int
+    }
+
+    class Asignatura {
+        - {field} string _codigo
+        - {field} string _nombre
+        - {field} int _creditos
+        - {field} int _cupoMaximo
+        + {field} int Id
+        + {field} string Codigo
+        + {field} string Nombre
+        + {field} string Descripcion
+        + {field} int Creditos
+        + {field} int HorasSemanales
+        + {field} int CupoMaximo
+        + {field} int? ProfesorId
+        + {field} Profesor Profesor
+        + {field} string Semestre
+        + {field} int Año
+        + {field} bool Activa
+        + {field} ICollection<Inscripcion> Inscripciones
+        + {field} string Prerrequisitos
+        + {field} string NombreConCodigo
+        __
+        + {method} TieneCuposDisponibles() : bool
+        + {method} ObtenerCuposDisponibles() : int
+        + {method} ObtenerPorcentajeOcupacion() : decimal
+    }
+
+    class Inscripcion {
+        + {field} int Id
+        + {field} int EstudianteId
+        + {field} Estudiante Estudiante
+        + {field} int AsignaturaId
+        + {field} Asignatura Asignatura
+        + {field} DateTime FechaInscripcion
+        + {field} EstadoInscripcion Estado
+        + {field} decimal? CalificacionFinal
+        + {field} bool Activa
+        + {field} DateTime? FechaActualizacion
+        + {field} string Observaciones
+        + {field} string MotivoRechazo
+        __
+        + {method} Aprobar() : void
+        + {method} Rechazar(string) : void
+        + {method} Cancelar(string) : void
+        + {method} EstablecerCalificacionFinal(decimal) : void
+        + {method} EstaAprobada(decimal) : bool
+    }
+
+    enum GradoAcademico {
+        Licenciatura
+        Maestria
+        Doctorado
+        Posdoctorado
+    }
+
+    enum EstadoInscripcion {
+        Pendiente
+        Aprobada
+        Rechazada
+        Cancelada
+        Completada
+    }
+
+    ' Relaciones de herencia y asociación
+    Persona <|-- Estudiante
+    Persona <|-- Profesor
+
+    Estudiante "1" *-- "*" Inscripcion : tiene
+    Asignatura "1" *-- "*" Inscripcion : tiene
+    Profesor "1" *-- "*" Asignatura : imparte
+    Profesor --> GradoAcademico
+    Inscripcion --> EstadoInscripcion
+}
+
+' ============================================
+' CAPA DE DOMINIO - INTERFACES
+' ============================================
+package "Domain Layer - Interfaces" #DDDDFF {
+
+    interface "IRepository<T>" as IRepository {
+        + {method} GetByIdAsync(int) : Task<T>
+        + {method} GetAllAsync() : Task<IEnumerable<T>>
+        + {method} FindAsync(Expression) : Task<IEnumerable<T>>
+        + {method} FindSingleAsync(Expression) : Task<T>
+        + {method} AddAsync(T) : Task<T>
+        + {method} AddRangeAsync(IEnumerable<T>) : Task
+        + {method} Update(T) : void
+        + {method} UpdateRange(IEnumerable<T>) : void
+        + {method} Remove(T) : void
+        + {method} RemoveRange(IEnumerable<T>) : void
+        + {method} CountAsync(Expression) : Task<int>
+        + {method} AnyAsync(Expression) : Task<bool>
+        + {method} GetPagedAsync(int, int) : Task<IEnumerable<T>>
+    }
+
+    interface IEstudianteRepository {
+        + {method} GetWithInscripcionesAsync(int) : Task<Estudiante>
+        + {method} GetByMatriculaAsync(string) : Task<Estudiante>
+        + {method} GetByCarreraAsync(string) : Task<IEnumerable<Estudiante>>
+    }
+
+    interface IProfesorRepository {
+        + {method} GetWithAsignaturasAsync(int) : Task<Profesor>
+        + {method} GetByNumeroEmpleadoAsync(string) : Task<Profesor>
+        + {method} GetByDepartamentoAsync(string) : Task<IEnumerable<Profesor>>
+    }
+
+    interface IAsignaturaRepository {
+        + {method} GetWithInscripcionesAsync(int) : Task<Asignatura>
+        + {method} GetActivasAsync() : Task<IEnumerable<Asignatura>>
+        + {method} GetByProfesorAsync(int) : Task<IEnumerable<Asignatura>>
+    }
+
+    interface IInscripcionRepository {
+        + {method} GetInscripcionCompletaAsync(int) : Task<Inscripcion>
+        + {method} GetByEstadoAsync(EstadoInscripcion) : Task<IEnumerable<Inscripcion>>
+        + {method} EstudianteInscritoEnAsignaturaAsync(int, int) : Task<bool>
+        + {method} GetInscripcionesActivasEstudianteAsync(int) : Task<IEnumerable<Inscripcion>>
+        + {method} GetHistorialAcademicoAsync(int) : Task<IEnumerable<Inscripcion>>
+    }
+
+    interface IUnitOfWork {
+        + {field} IEstudianteRepository Estudiantes
+        + {field} IProfesorRepository Profesores
+        + {field} IAsignaturaRepository Asignaturas
+        + {field} IInscripcionRepository Inscripciones
+        __
+        + {method} SaveChangesAsync() : Task<int>
+        + {method} BeginTransactionAsync() : Task
+        + {method} CommitTransactionAsync() : Task
+        + {method} RollbackTransactionAsync() : Task
+        + {method} Dispose() : void
+    }
+
+    ' Relaciones de interfaces
+    IRepository <|-- IEstudianteRepository
+    IRepository <|-- IProfesorRepository
+    IRepository <|-- IAsignaturaRepository
+    IRepository <|-- IInscripcionRepository
+
+    IUnitOfWork --> IEstudianteRepository
+    IUnitOfWork --> IProfesorRepository
+    IUnitOfWork --> IAsignaturaRepository
+    IUnitOfWork --> IInscripcionRepository
+}
+
+' ============================================
+' CAPA DE DATOS - REPOSITORIOS
+' ============================================
+package "Data Layer - Repositories" #FFFFDD {
+
+    class "Repository<T>" as Repository {
+        # {field} AcademicDbContext _context
+        # {field} DbSet<T> _dbSet
+        __
+        + {method} Repository(AcademicDbContext)
+        + {method} GetByIdAsync(int) : Task<T>
+        + {method} GetAllAsync() : Task<IEnumerable<T>>
+        + {method} FindAsync(Expression) : Task<IEnumerable<T>>
+        + {method} AddAsync(T) : Task<T>
+        + {method} Update(T) : void
+        + {method} Remove(T) : void
+        .. otros métodos ..
+    }
+
+    class EstudianteRepository {
+        + {method} EstudianteRepository(AcademicDbContext)
+        + {method} GetWithInscripcionesAsync(int) : Task<Estudiante>
+        + {method} GetByMatriculaAsync(string) : Task<Estudiante>
+        + {method} GetByCarreraAsync(string) : Task<IEnumerable<Estudiante>>
+    }
+
+    class ProfesorRepository {
+        + {method} ProfesorRepository(AcademicDbContext)
+        + {method} GetWithAsignaturasAsync(int) : Task<Profesor>
+        + {method} GetByNumeroEmpleadoAsync(string) : Task<Profesor>
+        + {method} GetByDepartamentoAsync(string) : Task<IEnumerable<Profesor>>
+    }
+
+    class AsignaturaRepository {
+        + {method} AsignaturaRepository(AcademicDbContext)
+        + {method} GetWithInscripcionesAsync(int) : Task<Asignatura>
+        + {method} GetActivasAsync() : Task<IEnumerable<Asignatura>>
+        + {method} GetByProfesorAsync(int) : Task<IEnumerable<Asignatura>>
+    }
+
+    class InscripcionRepository {
+        + {method} InscripcionRepository(AcademicDbContext)
+        + {method} GetInscripcionCompletaAsync(int) : Task<Inscripcion>
+        + {method} GetByEstadoAsync(EstadoInscripcion) : Task<IEnumerable<Inscripcion>>
+        + {method} EstudianteInscritoEnAsignaturaAsync(int, int) : Task<bool>
+        + {method} GetInscripcionesActivasEstudianteAsync(int) : Task<IEnumerable<Inscripcion>>
+        + {method} GetHistorialAcademicoAsync(int) : Task<IEnumerable<Inscripcion>>
+    }
+
+    class UnitOfWork {
+        - {field} AcademicDbContext _context
+        - {field} IDbContextTransaction _transaction
+        - {field} IEstudianteRepository _estudianteRepository
+        - {field} IProfesorRepository _profesorRepository
+        - {field} IAsignaturaRepository _asignaturaRepository
+        - {field} IInscripcionRepository _inscripcionRepository
+        __
+        + {method} UnitOfWork(AcademicDbContext)
+        + {method} SaveChangesAsync() : Task<int>
+        + {method} BeginTransactionAsync() : Task
+        + {method} CommitTransactionAsync() : Task
+        + {method} RollbackTransactionAsync() : Task
+        + {method} Dispose() : void
+    }
+
+    class AcademicDbContext {
+        + {field} DbSet<Estudiante> Estudiantes
+        + {field} DbSet<Profesor> Profesores
+        + {field} DbSet<Asignatura> Asignaturas
+        + {field} DbSet<Inscripcion> Inscripciones
+        __
+        + {method} OnModelCreating(ModelBuilder) : void
+    }
+
+    ' Implementaciones
+    IRepository <|.. Repository
+    IEstudianteRepository <|.. EstudianteRepository
+    IProfesorRepository <|.. ProfesorRepository
+    IAsignaturaRepository <|.. AsignaturaRepository
+    IInscripcionRepository <|.. InscripcionRepository
+    IUnitOfWork <|.. UnitOfWork
+
+    ' Herencia
+    Repository <|-- EstudianteRepository
+    Repository <|-- ProfesorRepository
+    Repository <|-- AsignaturaRepository
+    Repository <|-- InscripcionRepository
+
+    ' Dependencias
+    Repository --> AcademicDbContext
+    UnitOfWork --> AcademicDbContext
+    UnitOfWork ..> EstudianteRepository : <<creates>>
+    UnitOfWork ..> ProfesorRepository : <<creates>>
+    UnitOfWork ..> AsignaturaRepository : <<creates>>
+    UnitOfWork ..> InscripcionRepository : <<creates>>
+}
+
+' ============================================
+' CAPA DE APLICACIÓN
+' ============================================
+package "Application Layer" #FFDDDD {
+
+    interface IInscripcionService {
+        + {method} InscribirEstudianteAsync(InscripcionRequestDto) : Task<InscripcionResponseDto>
+        + {method} AprobarInscripcionAsync(int) : Task<InscripcionResponseDto>
+        + {method} RechazarInscripcionAsync(int, string) : Task<InscripcionResponseDto>
+        + {method} CancelarInscripcionAsync(int, string) : Task<InscripcionResponseDto>
+        + {method} ObtenerInscripcionesActivasAsync(int) : Task<IEnumerable<InscripcionResponseDto>>
+        + {method} ObtenerHistorialAcademicoAsync(int) : Task<IEnumerable<InscripcionResponseDto>>
+    }
+
+    class InscripcionService <<Problem>> {
+        - {field} IUnitOfWork _unitOfWork
+        __
+        + {method} InscripcionService(IUnitOfWork)
+        + {method} InscribirEstudianteAsync(InscripcionRequestDto) : Task<InscripcionResponseDto>
+        + {method} AprobarInscripcionAsync(int) : Task<InscripcionResponseDto>
+        + {method} RechazarInscripcionAsync(int, string) : Task<InscripcionResponseDto>
+        + {method} CancelarInscripcionAsync(int, string) : Task<InscripcionResponseDto>
+        + {method} ObtenerInscripcionesActivasAsync(int) : Task<IEnumerable<InscripcionResponseDto>>
+        + {method} ObtenerHistorialAcademicoAsync(int) : Task<IEnumerable<InscripcionResponseDto>>
+        - {method} MapToDto(Inscripcion, bool, string) : InscripcionResponseDto
+        ..
+        ⚠️ PROBLEMA 1: Creación directa de objetos
+        ⚠️ PROBLEMA 2: MapToDto repetido
+        ⚠️ PROBLEMA 3: Validaciones dispersas
+        ⚠️ PROBLEMA 5: Transacciones repetidas
+    }
+
+    class InscripcionRequestDto {
+        + {field} int EstudianteId
+        + {field} int AsignaturaId
+        + {field} string Observaciones
+    }
+
+    class InscripcionResponseDto {
+        + {field} int Id
+        + {field} bool Exitosa
+        + {field} string Mensaje
+        + {field} string EstadoInscripcion
+        + {field} DateTime FechaInscripcion
+        + {field} EstudianteDto Estudiante
+        + {field} AsignaturaDto Asignatura
+    }
+
+    class EstudianteDto {
+        + {field} int Id
+        + {field} string Matricula
+        + {field} string NombreCompleto
+        + {field} string Carrera
+        + {field} int Semestre
+    }
+
+    class AsignaturaDto {
+        + {field} int Id
+        + {field} string Codigo
+        + {field} string Nombre
+        + {field} int Creditos
+        + {field} int CuposDisponibles
+        + {field} string NombreProfesor
+    }
+
+    ' Relaciones
+    IInscripcionService <|.. InscripcionService
+    InscripcionService --> IUnitOfWork
+    InscripcionService ..> InscripcionRequestDto : <<uses>>
+    InscripcionService ..> InscripcionResponseDto : <<creates>>
+    InscripcionService ..> Inscripcion : <<creates directly>> ⚠️
+    InscripcionResponseDto *-- EstudianteDto
+    InscripcionResponseDto *-- AsignaturaDto
+}
+
+' ============================================
+' CAPA DE PRESENTACIÓN - CONTROLADORES
+' ============================================
+package "Presentation Layer - Controllers" #FFEECC {
+
+    class InscripcionesController <<Problem>> {
+        - {field} IInscripcionService _inscripcionService
+        - {field} IUnitOfWork _unitOfWork
+        - {field} ILogger<InscripcionesController> _logger
+        __
+        + {method} InscripcionesController(IInscripcionService, IUnitOfWork, ILogger)
+        + {method} Index(string) : Task<IActionResult>
+        + {method} Details(int) : Task<IActionResult>
+        + {method} Create() : Task<IActionResult>
+        + {method} Create(InscripcionRequestDto) : Task<IActionResult>
+        + {method} Aprobar(int) : Task<IActionResult>
+        + {method} Rechazar(int) : Task<IActionResult>
+        + {method} Cancelar(int) : Task<IActionResult>
+        + {method} EstablecerCalificacion(int) : Task<IActionResult>
+        - {method} CargarEstudiantesYAsignaturas(int?, int?) : Task
+        ..
+        ⚠️ PROBLEMA 4: Acoplamiento excesivo
+    }
+
+    class EstudiantesController {
+        - {field} IUnitOfWork _unitOfWork
+        - {field} ILogger _logger
+        __
+        + {method} Index() : Task<IActionResult>
+        + {method} Details(int) : Task<IActionResult>
+        + {method} Create() : IActionResult
+        + {method} Edit(int) : Task<IActionResult>
+        + {method} Delete(int) : Task<IActionResult>
+    }
+
+    class ProfesoresController {
+        - {field} IUnitOfWork _unitOfWork
+        - {field} ILogger _logger
+        __
+        + {method} Index() : Task<IActionResult>
+        + {method} Details(int) : Task<IActionResult>
+        + {method} Create() : IActionResult
+        + {method} Edit(int) : Task<IActionResult>
+        + {method} Delete(int) : Task<IActionResult>
+    }
+
+    class AsignaturasController {
+        - {field} IUnitOfWork _unitOfWork
+        - {field} ILogger _logger
+        __
+        + {method} Index() : Task<IActionResult>
+        + {method} Details(int) : Task<IActionResult>
+        + {method} Create() : Task<IActionResult>
+        + {method} Edit(int) : Task<IActionResult>
+        + {method} Delete(int) : Task<IActionResult>
+    }
+
+    ' Relaciones
+    InscripcionesController --> IInscripcionService
+    InscripcionesController --> IUnitOfWork : ⚠️
+    EstudiantesController --> IUnitOfWork
+    ProfesoresController --> IUnitOfWork
+    AsignaturasController --> IUnitOfWork
+}
+
+' ============================================
+' NOTAS Y LEYENDAS
+' ============================================
+note top of InscripcionService
+  **PROBLEMAS IDENTIFICADOS**
+
+  1️⃣ Creación directa de objetos (línea 114)
+     var inscripcion = new Inscripcion { ... }
+     ❌ Sin Factory Pattern
+
+  2️⃣ Mapeo manual repetido (línea 284)
+     MapToDto() con 25+ líneas
+     ❌ Sin Adapter Pattern
+
+  3️⃣ Validaciones dispersas
+     5 bloques de validación inline
+     ❌ Sin Strategy Pattern
+
+  5️⃣ Transacciones repetidas
+     Try-catch repetido en 4+ métodos
+     ❌ Sin Template Method
+end note
+
+note bottom of InscripcionesController
+  **PROBLEMA DE ACOPLAMIENTO**
+
+  4️⃣ Depende de múltiples abstracciones:
+     - IInscripcionService
+     - IUnitOfWork (no debería)
+     - ILogger
+
+  ❌ Violación del principio de
+     mínimo conocimiento
+end note
+
+legend right
+  **LEYENDA**
+
+  🟢 <<Good>>: Implementación correcta
+  🔴 <<Problem>>: Problema de diseño
+  ⚠️ : Requiere refactorización
+
+  **Próximo paso:**
+  Aplicar patrones de diseño:
+  • Factory Method (Creacional)
+  • Adapter (Estructural)
+  • Strategy (Comportamiento)
+endlegend
+
+@enduml

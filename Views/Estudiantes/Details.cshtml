@@ -1,0 +1,123 @@
+@model SistemaGestiónAcadémica.Domain.Entities.Estudiante
+
+@{
+    ViewData["Title"] = "Detalles del Estudiante";
+}
+
+<h1>Detalles del Estudiante</h1>
+
+<div class="card">
+    <div class="card-header">
+        <h3>@Model.NombreCompleto</h3>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Matrícula</dt>
+            <dd class="col-sm-9">@Model.Matricula</dd>
+
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">@Model.Nombre</dd>
+
+            <dt class="col-sm-3">Apellido</dt>
+            <dd class="col-sm-9">@Model.Apellido</dd>
+
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Documento</dt>
+            <dd class="col-sm-9">@Model.Documento</dd>
+
+            <dt class="col-sm-3">Teléfono</dt>
+            <dd class="col-sm-9">@Model.Telefono</dd>
+
+            <dt class="col-sm-3">Carrera</dt>
+            <dd class="col-sm-9">@Model.Carrera</dd>
+
+            <dt class="col-sm-3">Semestre</dt>
+            <dd class="col-sm-9">@Model.Semestre</dd>
+
+            <dt class="col-sm-3">Promedio Acumulado</dt>
+            <dd class="col-sm-9">@Model.PromedioAcumulado.ToString("F2")</dd>
+
+            <dt class="col-sm-3">Créditos Acumulados</dt>
+            <dd class="col-sm-9">@Model.CreditosAcumulados</dd>
+
+            <dt class="col-sm-3">Fecha de Registro</dt>
+            <dd class="col-sm-9">@Model.FechaRegistro.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Estado</dt>
+            <dd class="col-sm-9">
+                @if (Model.Activo)
+                {
+                    <span class="badge bg-success">Activo</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Inactivo</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+@if (Model.Inscripciones != null && Model.Inscripciones.Any())
+{
+    <div class="mt-4">
+        <h3>Inscripciones Actuales</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Calificación</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inscripcion in Model.Inscripciones.Where(i => i.Activa).OrderByDescending(i => i.FechaInscripcion))
+                {
+                    <tr>
+                        <td>@inscripcion.Asignatura?.Nombre</td>
+                        <td>@inscripcion.FechaInscripcion.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @switch (inscripcion.Estado)
+                            {
+                                case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Pendiente:
+                                    <span class="badge bg-warning">Pendiente</span>
+                                    break;
+                                case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Aprobada:
+                                    <span class="badge bg-success">Aprobada</span>
+                                    break;
+                                case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Rechazada:
+                                    <span class="badge bg-danger">Rechazada</span>
+                                    break;
+                                case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Cancelada:
+                                    <span class="badge bg-secondary">Cancelada</span>
+                                    break;
+                                case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Completada:
+                                    <span class="badge bg-primary">Completada</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @if (inscripcion.CalificacionFinal.HasValue)
+                            {
+                                @inscripcion.CalificacionFinal.Value.ToString("F2")
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+    <a asp-action="HistorialAcademico" asp-route-id="@Model.Id" class="btn btn-info">Ver Historial Completo</a>
+    <a asp-action="Index" class="btn btn-secondary">Volver a la Lista</a>
+</div>

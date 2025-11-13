@@ -1,0 +1,154 @@
+@model SistemaGestiónAcadémica.Domain.Entities.Inscripcion
+
+@{
+    ViewData["Title"] = "Detalles de Inscripción";
+}
+
+<h1>Detalles de Inscripción</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5>Información del Estudiante</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Matrícula</dt>
+                    <dd class="col-sm-8">@Model.Estudiante?.Matricula</dd>
+
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8">@Model.Estudiante?.NombreCompleto</dd>
+
+                    <dt class="col-sm-4">Carrera</dt>
+                    <dd class="col-sm-8">@Model.Estudiante?.Carrera</dd>
+
+                    <dt class="col-sm-4">Semestre</dt>
+                    <dd class="col-sm-8">@Model.Estudiante?.Semestre</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5>Información de la Asignatura</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Código</dt>
+                    <dd class="col-sm-8">@Model.Asignatura?.Codigo</dd>
+
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8">@Model.Asignatura?.Nombre</dd>
+
+                    <dt class="col-sm-4">Créditos</dt>
+                    <dd class="col-sm-8">@Model.Asignatura?.Creditos</dd>
+
+                    <dt class="col-sm-4">Profesor</dt>
+                    <dd class="col-sm-8">@Model.Asignatura?.Profesor?.NombreCompleto</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Detalles de la Inscripción</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Fecha de Inscripción</dt>
+            <dd class="col-sm-9">@Model.FechaInscripcion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Estado</dt>
+            <dd class="col-sm-9">
+                @switch (Model.Estado)
+                {
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Pendiente:
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Aprobada:
+                        <span class="badge bg-success">Aprobada</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Rechazada:
+                        <span class="badge bg-danger">Rechazada</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Cancelada:
+                        <span class="badge bg-secondary">Cancelada</span>
+                        break;
+                    case SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Completada:
+                        <span class="badge bg-primary">Completada</span>
+                        break;
+                }
+            </dd>
+
+            @if (Model.FechaActualizacion.HasValue)
+            {
+                <dt class="col-sm-3">Última Actualización</dt>
+                <dd class="col-sm-9">@Model.FechaActualizacion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+            }
+
+            @if (Model.CalificacionFinal.HasValue)
+            {
+                <dt class="col-sm-3">Calificación Final</dt>
+                <dd class="col-sm-9">
+                    <strong class="@(Model.EstaAprobada() ? "text-success" : "text-danger")">
+                        @Model.CalificacionFinal.Value.ToString("F2")
+                    </strong>
+                    @if (Model.EstaAprobada())
+                    {
+                        <span class="badge bg-success">Aprobada</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Reprobada</span>
+                    }
+                </dd>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Observaciones))
+            {
+                <dt class="col-sm-3">Observaciones</dt>
+                <dd class="col-sm-9">@Model.Observaciones</dd>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.MotivoRechazo))
+            {
+                <dt class="col-sm-3">Motivo de Rechazo</dt>
+                <dd class="col-sm-9"><span class="text-danger">@Model.MotivoRechazo</span></dd>
+            }
+
+            <dt class="col-sm-3">Activa</dt>
+            <dd class="col-sm-9">
+                @if (Model.Activa)
+                {
+                    <span class="badge bg-success">Sí</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">No</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mt-3">
+    @if (Model.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Pendiente)
+    {
+        <form asp-action="Aprobar" asp-route-id="@Model.Id" method="post" style="display:inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-success">Aprobar Inscripción</button>
+        </form>
+        <a asp-action="Rechazar" asp-route-id="@Model.Id" class="btn btn-danger">Rechazar Inscripción</a>
+    }
+    @if (Model.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Aprobada && !Model.CalificacionFinal.HasValue)
+    {
+        <a asp-action="EstablecerCalificacion" asp-route-id="@Model.Id" class="btn btn-warning">Establecer Calificación</a>
+        <a asp-action="Cancelar" asp-route-id="@Model.Id" class="btn btn-secondary">Cancelar Inscripción</a>
+    }
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la Lista</a>
+</div>

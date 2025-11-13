@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Sistema de Gestión Académica</h1>
+    <p class="lead">Bienvenido al sistema de gestión académica integral</p>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Estudiantes</h5>
+                <p class="card-text">Gestionar información de estudiantes</p>
+                <a asp-controller="Estudiantes" asp-action="Index" class="btn btn-primary">Ver Estudiantes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Profesores</h5>
+                <p class="card-text">Administrar profesores y asignaciones</p>
+                <a asp-controller="Profesores" asp-action="Index" class="btn btn-primary">Ver Profesores</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Asignaturas</h5>
+                <p class="card-text">Gestionar materias y cursos</p>
+                <a asp-controller="Asignaturas" asp-action="Index" class="btn btn-primary">Ver Asignaturas</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Inscripciones</h5>
+                <p class="card-text">Administrar inscripciones de estudiantes</p>
+                <a asp-controller="Inscripciones" asp-action="Index" class="btn btn-primary">Ver Inscripciones</a>
+            </div>
+        </div>
+    </div>
+</div>

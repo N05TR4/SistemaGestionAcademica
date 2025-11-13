@@ -1,0 +1,195 @@
+@startuml DiagramaClases
+title Diagrama de Clases - Sistema de Gestión Académica
+
+' Estilos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+    BackgroundColor<<abstract>> LightYellow
+    BackgroundColor<<enumeration>> LightBlue
+    BorderColor Black
+    ArrowColor Black
+}
+
+' Clase abstracta Persona
+abstract class Persona {
+    # {field} Id : int
+    - {field} _nombre : string
+    - {field} _apellido : string
+    - {field} _email : string
+    + {field} Nombre : string
+    + {field} Apellido : string
+    + {field} Email : string
+    + {field} Documento : string
+    + {field} Telefono : string
+    + {field} FechaRegistro : DateTime
+    + {field} Activo : bool
+    + {field} NombreCompleto : string
+    ____
+    + {method} ObtenerNombreCompleto() : string
+    + {abstract} ObtenerRol() : string
+}
+
+note right of Persona
+  <b>Clase base abstracta</b>
+  Demuestra HERENCIA
+  y ENCAPSULAMIENTO
+
+  Propiedades privadas
+  con validación en setters
+end note
+
+' Clase Estudiante
+class Estudiante {
+    - {field} _matricula : string
+    + {field} Matricula : string
+    + {field} Carrera : string
+    + {field} Semestre : int
+    + {field} PromedioAcumulado : decimal
+    + {field} CreditosAcumulados : int
+    + {field} Inscripciones : ICollection<Inscripcion>
+    + {field} NombreCompletoConMatricula : string
+    ____
+    + {method} ObtenerRol() : string
+    + {method} ObtenerNombreCompleto() : string
+    + {method} ActualizarPromedio(decimal) : void
+    + {method} AgregarCreditos(int) : void
+    + {method} PuedeInscribirse(int) : bool
+}
+
+note right of Estudiante
+  Hereda de Persona
+  Encapsula lógica de
+  gestión académica
+  del estudiante
+end note
+
+' Clase Profesor
+class Profesor {
+    - {field} _numeroEmpleado : string
+    - {field} _salario : decimal
+    + {field} NumeroEmpleado : string
+    + {field} Departamento : string
+    + {field} GradoAcademico : GradoAcademico
+    + {field} Especialidad : string
+    + {field} Salario : decimal
+    + {field} AñosExperiencia : int
+    + {field} Asignaturas : ICollection<Asignatura>
+    ____
+    + {method} ObtenerRol() : string
+    + {method} ObtenerNombreCompleto() : string
+    - {method} ObtenerTitulo() : string
+    + {method} EstablecerSalario(decimal) : void
+    + {method} PuedeImpartirAsignatura(int) : bool
+    + {method} CalcularCargaAcademica() : int
+}
+
+note left of Profesor
+  Hereda de Persona
+  Salario encapsulado
+  con setter privado
+end note
+
+' Enumeración GradoAcademico
+enum GradoAcademico {
+    Licenciatura
+    Maestria
+    Doctorado
+    Posdoctorado
+}
+
+' Clase Asignatura
+class Asignatura {
+    - {field} _codigo : string
+    - {field} _nombre : string
+    - {field} _creditos : int
+    - {field} _cupoMaximo : int
+    + {field} Id : int
+    + {field} Codigo : string
+    + {field} Nombre : string
+    + {field} Descripcion : string
+    + {field} Creditos : int
+    + {field} HorasSemanales : int
+    + {field} CupoMaximo : int
+    + {field} ProfesorId : int?
+    + {field} Profesor : Profesor
+    + {field} Semestre : string
+    + {field} Año : int
+    + {field} Activa : bool
+    + {field} Inscripciones : ICollection<Inscripcion>
+    + {field} Prerrequisitos : string
+    + {field} NombreConCodigo : string
+    ____
+    + {method} TieneCuposDisponibles() : bool
+    + {method} ObtenerCuposDisponibles() : int
+    + {method} ObtenerPorcentajeOcupacion() : decimal
+}
+
+note bottom of Asignatura
+  Encapsula validaciones
+  de cupos, créditos y
+  cálculos de ocupación
+end note
+
+' Clase Inscripcion
+class Inscripcion {
+    + {field} Id : int
+    + {field} EstudianteId : int
+    + {field} Estudiante : Estudiante
+    + {field} AsignaturaId : int
+    + {field} Asignatura : Asignatura
+    + {field} FechaInscripcion : DateTime
+    + {field} Estado : EstadoInscripcion
+    + {field} CalificacionFinal : decimal?
+    + {field} Activa : bool
+    + {field} FechaActualizacion : DateTime?
+    + {field} Observaciones : string
+    + {field} MotivoRechazo : string
+    ____
+    + {method} Aprobar() : void
+    + {method} Rechazar(string) : void
+    + {method} Cancelar(string) : void
+    + {method} EstablecerCalificacionFinal(decimal) : void
+    + {method} EstaAprobada(decimal) : bool
+}
+
+note bottom of Inscripcion
+  Implementa máquina de estados
+  con transiciones controladas
+  y validaciones de negocio
+end note
+
+' Enumeración EstadoInscripcion
+enum EstadoInscripcion {
+    Pendiente
+    Aprobada
+    Rechazada
+    Cancelada
+    Completada
+}
+
+' RELACIONES DE HERENCIA (triángulo vacío)
+Persona <|-- Estudiante : <<hereda>>
+Persona <|-- Profesor : <<hereda>>
+
+' RELACIONES DE COMPOSICIÓN/ASOCIACIÓN
+Profesor "1" --> "0..*" Asignatura : imparte >
+Profesor --> GradoAcademico : tiene
+
+Estudiante "1" --> "0..*" Inscripcion : realiza >
+Asignatura "1" --> "0..*" Inscripcion : contiene >
+
+Inscripcion --> EstadoInscripcion : tiene
+Inscripcion "n" --> "1" Estudiante : pertenece
+Inscripcion "n" --> "1" Asignatura : referencia
+
+' Leyenda
+legend bottom right
+  <b>Principios POO Demostrados:</b>
+  • <b>Herencia:</b> Persona → Estudiante, Profesor
+  • <b>Encapsulamiento:</b> Campos privados con validación
+  • <b>Abstracción:</b> Clase y método abstractos
+  • <b>Polimorfismo:</b> Métodos override
+endlegend
+
+@enduml

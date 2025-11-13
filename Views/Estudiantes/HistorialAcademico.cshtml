@@ -1,0 +1,157 @@
+@model SistemaGestiónAcadémica.Domain.Entities.Estudiante
+
+@{
+    ViewData["Title"] = "Historial Académico";
+}
+
+<h1>Historial Académico</h1>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h3>@Model.NombreCompleto - @Model.Matricula</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Carrera:</strong> @Model.Carrera
+            </div>
+            <div class="col-md-3">
+                <strong>Semestre:</strong> @Model.Semestre
+            </div>
+            <div class="col-md-3">
+                <strong>Promedio:</strong> @Model.PromedioAcumulado.ToString("F2")
+            </div>
+            <div class="col-md-3">
+                <strong>Créditos:</strong> @Model.CreditosAcumulados
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Inscripciones != null && Model.Inscripciones.Any())
+{
+    var inscripcionesCompletadas = Model.Inscripciones
+        .Where(i => i.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Completada)
+        .OrderByDescending(i => i.FechaInscripcion);
+
+    var inscripcionesActivas = Model.Inscripciones
+        .Where(i => i.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Aprobada)
+        .OrderByDescending(i => i.FechaInscripcion);
+
+    var inscripcionesPendientes = Model.Inscripciones
+        .Where(i => i.Estado == SistemaGestiónAcadémica.Domain.Entities.EstadoInscripcion.Pendiente)
+        .OrderByDescending(i => i.FechaInscripcion);
+
+    @if (inscripcionesPendientes.Any())
+    {
+        <h3>Inscripciones Pendientes</h3>
+        <table class="table table-striped mb-4">
+            <thead>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Código</th>
+                    <th>Créditos</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inscripcion in inscripcionesPendientes)
+                {
+                    <tr>
+                        <td>@inscripcion.Asignatura?.Nombre</td>
+                        <td>@inscripcion.Asignatura?.Codigo</td>
+                        <td>@inscripcion.Asignatura?.Creditos</td>
+                        <td>@inscripcion.FechaInscripcion.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge bg-warning">Pendiente</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (inscripcionesActivas.Any())
+    {
+        <h3>Inscripciones Activas</h3>
+        <table class="table table-striped mb-4">
+            <thead>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Código</th>
+                    <th>Créditos</th>
+                    <th>Profesor</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inscripcion in inscripcionesActivas)
+                {
+                    <tr>
+                        <td>@inscripcion.Asignatura?.Nombre</td>
+                        <td>@inscripcion.Asignatura?.Codigo</td>
+                        <td>@inscripcion.Asignatura?.Creditos</td>
+                        <td>@inscripcion.Asignatura?.Profesor?.NombreCompleto</td>
+                        <td>@inscripcion.FechaInscripcion.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge bg-success">Aprobada</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (inscripcionesCompletadas.Any())
+    {
+        <h3>Asignaturas Completadas</h3>
+        <table class="table table-striped mb-4">
+            <thead>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Código</th>
+                    <th>Créditos</th>
+                    <th>Calificación</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inscripcion in inscripcionesCompletadas)
+                {
+                    <tr class="@(inscripcion.EstaAprobada() ? "" : "table-danger")">
+                        <td>@inscripcion.Asignatura?.Nombre</td>
+                        <td>@inscripcion.Asignatura?.Codigo</td>
+                        <td>@inscripcion.Asignatura?.Creditos</td>
+                        <td>
+                            @if (inscripcion.CalificacionFinal.HasValue)
+                            {
+                                <strong>@inscripcion.CalificacionFinal.Value.ToString("F2")</strong>
+                            }
+                        </td>
+                        <td>@inscripcion.FechaActualizacion?.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (inscripcion.EstaAprobada())
+                            {
+                                <span class="badge bg-success">Aprobada</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Reprobada</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+else
+{
+    <div class="alert alert-info">
+        Este estudiante no tiene inscripciones registradas.
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">Ver Detalles</a>
+    <a asp-action="Index" class="btn btn-secondary">Volver a la Lista</a>
+</div>
